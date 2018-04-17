@@ -359,6 +359,7 @@ doSomethingWithConfig();
 * lock和unlock
 * synchronized
 ### 可见性
+> 可见性是指当一个线程修改了共享变量的值,其他线程能给立即得知这个修改.Java内存模型是通过在变量修改后将新值同步回主内存,在变量读取前从主内存刷新变量值这种依赖主内存作为传递媒介的方式来实现可见性的,无论是普通变量还是volatile变量都是如此.区别是：volatile的特殊规则保证了新值能立即同步到主内存,以及每次使用前立即从主内存刷新(volatile保证了多线程操作时变量的可见性).
 * volatile
 * synchronized
 * final
