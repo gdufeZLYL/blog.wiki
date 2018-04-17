@@ -185,7 +185,7 @@ flag=true
 <运行完毕>
 ```
 程序分析图：
-![程序分析图](https://github.com/gdufeZLYL/blog/blob/master/images/20180417114544.png)
+![程序分析图](https://github.com/gdufeZLYL/blog/blob/master/images/20180417134904.png)
 ##### 使用synchronized关键字保证可见性
 代码：
 ```Java
@@ -290,6 +290,7 @@ public class VolatileTest {
 ```
 程序分析：
 
+![程序分析图](https://github.com/gdufeZLYL/blog/blob/master/images/20180417135422.png)
 
 
 ***
