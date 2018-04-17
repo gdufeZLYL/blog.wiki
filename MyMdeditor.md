@@ -306,6 +306,21 @@ increase()方法字节码如下：
 * 运算结果并不依赖变量的当前值,或者能够确保只有单一的线程修改变量的值.
 * 变量不需要与其他的状态变量共同参与不变约束.
 
+volatile使用场景：
+```Java
+volatile boolean shutdownRequested;
+
+public void shutdown() {
+   shutdownRequested = true;
+}
+
+public void doWork() {
+   while (!shutdownRequested) {
+      //do stuff
+   }
+}
+```
+
 #### 禁止指令重排序优化
  
 
