@@ -20,6 +20,8 @@
 
 ### 乱序执行优化
 处理器可能会对输入代码进行乱序执行(Out-Of-Order Execution)优化,处理器会在计算之后将乱序执行的结果重组,保证该结果与顺序执行的结果是一致的,但并不保证程序中各个语句计算的先后顺序与输入代码中的顺序一致.
+***
+
 
 ## Java内存模型
 > Java内存模型的主要目标是定义程序中各个变量的访问规则,即在虚拟机中将变量存储到内存和从内存中取出变量这样的底层细节.
@@ -65,6 +67,175 @@
 * 如果对一个变量执行lock操作,那将会清空工作内存中此变量的值(在执行引擎使用这个变量前,需要重新执行load或assign操作初始化变量的值).
 * 如果一个变量事先没有被lock操作锁定,那就不允许对它执行unlock操作,也不允许去unlock一个被其他线程锁定住的变量.
 * 对一个变量执行unlock操作之前,必须先把此变量同步回主内存中(执行store、write操作).
+***
+
+
+## volatile变量
+关键字volatile可以说是Java虚拟机提供的最轻量级的同步机制.
+### 特性:
+#### 可见性
+> 保证此变量对所有线程的可见性(这里的“可见性”是指当一条线程修改了这个变量的值,新值对于其他线程来说是可以立即得知的).
+##### 普通变量可见
+线程A修改一个普通变量的值,然后向主内存进行回写,另外一条线程B在线程A回写完成了之后再从主内存进行读取操作,新变量值才会对线程B可见.如下图：
+
+![普通变量可见](https://github.com/gdufeZLYL/blog/blob/master/images/20180417111533.png)
+
+代码说明：
+```Java
+package com.qexz;
+
+public class TestVolatile {
+
+    public static void main(String[] args) {
+        ThreadDemo td = new ThreadDemo();
+        new Thread(td).start();
+
+        while(true){
+            if(td.isFlag()){
+               System.out.println("------------------");
+               break;
+            }
+        }
+
+    }
+
+}
+
+class ThreadDemo implements Runnable {
+
+    private boolean flag = false;
+
+    public void run() {
+        try {
+            Thread.sleep(200);
+        } catch (InterruptedException e) {
+        }
+
+        flag = true;
+
+        System.out.println("flag=" + isFlag());
+    }
+
+    public boolean isFlag() {
+        return flag;
+    }
+
+    public void setFlag(boolean flag) {
+        this.flag = flag;
+    }
+
+}
+```
+运行结果：
+```
+flag=true
+<没有退出>
+```
+![程序分析图](https://github.com/gdufeZLYL/blog/blob/master/images/20180417114020.png)
+
+##### volatile变量保证可见性
+代码说明：
+```Java
+package com.qexz;
+
+public class TestVolatile {
+    public static void main(String[] args) {
+        ThreadDemo td = new ThreadDemo();
+        new Thread(td).start();
+
+        while(true){
+            if(td.isFlag()){
+                System.out.println("------------------");
+                break;
+            }
+        }
+
+    }
+
+}
+
+class ThreadDemo implements Runnable {
+
+    private volatile boolean flag = false;
+
+    public void run() {
+        try {
+            Thread.sleep(200);
+        } catch (InterruptedException e) {
+        }
+
+        flag = true;
+
+        System.out.println("flag=" + isFlag());
+    }
+
+    public boolean isFlag() {
+        return flag;
+    }
+
+    public void setFlag(boolean flag) {
+        this.flag = flag;
+    }
+}
+```
+运行结果：
+```
+------------------
+flag=true
+<运行完毕>
+```
+程序分析图：
+![程序分析图](https://github.com/gdufeZLYL/blog/blob/master/images/20180417114544.png)
+##### 使用synchronized关键字保证可见性
+代码：
+```Java
+package com.qexz;
+
+public class TestVolatile {
+
+    public static void main(String[] args) {
+        ThreadDemo td = new ThreadDemo();
+        new Thread(td).start();
+
+        while(true){
+            synchronized (td) {
+                if(td.isFlag()){
+                    System.out.println("------------------");
+                    break;
+                }
+            }
+        }
+
+    }
+
+}
+
+class ThreadDemo implements Runnable {
+
+    private boolean flag = false;
+
+    public void run() {
+        try {
+            Thread.sleep(200);
+        } catch (InterruptedException e) {
+        }
+
+        flag = true;
+
+        System.out.println("flag=" + isFlag());
+    }
+
+    public boolean isFlag() {
+        return flag;
+    }
+
+    public void setFlag(boolean flag) {
+        this.flag = flag;
+    }
+
+}
+```
+运行结果:
 
 
 ***
