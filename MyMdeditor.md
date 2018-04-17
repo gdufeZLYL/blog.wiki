@@ -289,9 +289,25 @@ public class VolatileTest {
 188777
 ```
 程序分析：
+increase()方法字节码如下：
+```
+0 getstatic #2 <com/qexz/VolatileTest.race>
+3 iconst_1
+4 iadd
+5 putstatic #2 <com/qexz/VolatileTest.race>
+8 return
+```
+当getstatic指令吧race的值取到操作栈顶时,volatile关键字保证了race的值在此时是正确的,但是在执行iconst_1、iadd这些指令的时候,其他线程可能已经把race的值加大了,而在操作栈顶的值就变成了过期的数据,所以putstatic指令执行后就可能把较小的race的值同步回主内存之中.
 
 ![程序分析图](https://github.com/gdufeZLYL/blog/blob/master/images/20180417135422.png)
 
+##### volatile使用场景
+由于volatile变量只能保证可见性,在不符合以下两条规则的运算场景中,我们仍然要加锁(使用synchronized或java.util.concurrent中的原子类)来保证原子性.
+* 运算结果并不依赖变量的当前值,或者能够确保只有单一的线程修改变量的值.
+* 变量不需要与其他的状态变量共同参与不变约束.
+
+#### 禁止指令重排序优化
+ 
 
 ***
 
