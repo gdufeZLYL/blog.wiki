@@ -324,7 +324,31 @@ public void doWork() {
 #### 禁止指令重排序优化
 ##### 线程内表现为串行的语义
 普通的变量仅仅会保证在该方法的执行过程中所有依赖赋值结果的地方都能获取到正确的结果,而不能保证变量赋值操作的顺序与程序代码中的执行顺序一致.因为在一个线程的方法执行过程中无法感知到这点.
- 
+##### 指令重排序
+```Java
+Map configOptions;
+char[] configText;
+//此变量必须定义为volatile
+volatile boolean initialized = false;
+
+//假设以下代码在线程A中执行
+//模拟读取配置信息,当读取完成后将initialized设置为true以通知其他线程配置可用
+configOptions = new HashMap();
+configText = readConfigFile(fileName);
+processConfigOptions(configText, configOptions);
+initialized = true;
+
+//假设以下代码在线程B中执行
+//等待initialized为true,代表线程A已经把配置信息初始化完成
+while (!initialized) {
+   sleep();
+}
+//使用线程A中初始化好的配置信息
+doSomethingWithConfig();
+```
+分析：
+如果定义initialized变量是没有使用volatile修饰,就可能会由于指令重排序的优化,导致位于线程A中最后一句的代码"initialized = true"被提前执行(这里虽然使用Java作为伪代码,但所指的重排序优化是机器级的优化操作,提前执行是指这句话对应的汇编代码被提前执行),这样在线程B中使用配置信息的代码就可能出现错误,而volatile关键字可以避免这类情况发生.
+
 
 ***
 
