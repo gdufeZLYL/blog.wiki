@@ -356,11 +356,15 @@ doSomethingWithConfig();
 
 ## 原子性、可见性与有序性
 ### 原子性
-
+* lock和unlock
+* synchronized
 ### 可见性
-
+* volatile
+* synchronized
+* final
 ### 有序性
-
+* volatile
+* synchronized
 
 ***
 
